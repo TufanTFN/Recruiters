@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MD OFFICE PRO | ENTERPRISE BUILD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root { --primary: #4f46e5; --success: #10b981; --danger: #ef4444; --slate: #0f172a; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; margin: 0; }
+        .header { background: var(--slate); color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .hidden { display: none !important; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 14px; }
+        button { background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; }
+        .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; }
+        .tab-btn { padding: 10px 15px; border-radius: 8px; border: 1px solid #ddd; background: white; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .btn-approve { background: var(--success); width: auto; padding: 5px 15px; font-size: 11px; }
+        .btn-decline { background: var(--danger); width: auto; padding: 5px 15px; font-size: 11px; margin-left: 5px; }
+        label { font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <div id="trialBar" style="background:#fef3c7; color:#92400e; padding:10px; text-align:center; font-weight:bold; font-size:13px;" class="hidden"></div>
+
+    <div id="authBox" style="max-width: 400px; margin: 80px auto;">
+        <div class="card" id="loginUI">
+            <h2 align="center">Sign In</h2>
+            <input type="email" id="logEmail" placeholder="Email">
+            <input type="password" id="logPass" placeholder="Password">
+            <button onclick="auth('login')">Login</button>
+            <p align="center" style="font-size:12px; color:blue; cursor:pointer;" onclick="toggleAuth(true)">New MD Registration</p>
+        </div>
+        <div class="card hidden" id="signupUI">
+            <h2 align="center">MD Signup</h2>
+            <input type="email" id="regEmail" placeholder="Email">
+            <input type="password" id="regPass" placeholder="Password">
+            <button onclick="mdSignup()" style="background:var(--success)">Start 24h Trial</button>
+            <p align="center" style="font-size:12px; color:blue; cursor:pointer;" onclick="toggleAuth(false)">Back to Login</p>
+        </div>
+    </div>
+
+    <div id="appBox" class="hidden">
+        <div class="header">
+            <b>MD OFFICE <span style="color:var(--primary)">PRO</span></b>
+            <div id="userTag" style="font-size: 10px;"></div>
+            <button onclick="location.reload()" style="width:auto; padding:5px 10px; background:red; font-size:10px;">Logout</button>
+        </div>
+
+        <div class="container">
+            <div id="mdNav" class="nav-tabs hidden">
+                <div class="tab-btn active" onclick="switchTab('pipeTab', this)">Pipeline</div>
+                <div class="tab-btn" onclick="switchTab('staffTab', this)">Recruiters</div>
+                <div class="tab-btn" onclick="switchTab('brandTab', this)">Branding</div>
+                <div class="tab-btn" onclick="switchTab('licTab', this)">License</div>
+            </div>
+
+            <div id="pipeTab" class="card hidden">
+                <h3>Applications</h3>
+                <div id="pipeBody">Syncing...</div>
+            </div>
+
+            <div id="entryTab" class="card hidden">
+                <h3>New Applicant Form</h3>
+                <label>Full Name</label><input type="text" id="apName">
+                <label>Phone Number</label><input type="tel" id="apPhone">
+                <label>Email Address</label><input type="email" id="apEmail">
+                <label>Course of Study</label><input type="text" id="apCourse">
+                <label>Qualification</label>
+                <select id="apQual">
+                    <option value="SSCE">SSCE (WAEC/NECO)</option>
+                    <option value="OND">OND (Ordinary National Diploma)</option>
+                    <option value="HND">HND (Higher National Diploma)</option>
+                    <option value="B.Sc">B.Sc (Bachelor of Science)</option>
+                    <option value="B.A">B.A (Bachelor of Arts)</option>
+                    <option value="B.Eng">B.Eng (Bachelor of Engineering)</option>
+                    <option value="B.Tech">B.Tech (Bachelor of Technology)</option>
+                    <option value="LL.B">LL.B (Bachelor of Laws)</option>
+                    <option value="BL">BL (Barrister at Law)</option>
+                    <option value="MBBS">MBBS (Doctor of Medicine)</option>
+                    <option value="M.Sc">M.Sc (Master of Science)</option>
+                    <option value="Ph.D">Ph.D (Doctor of Philosophy)</option>
+                </select>
+                <label>Grade/Class</label>
+                <select id="apGrade">
+                    <option>First Class / Distinction</option>
+                    <option>Second Class Upper / Upper Credit</option>
+                    <option>Second Class Lower / Lower Credit</option>
+                    <option>Third Class / Pass</option>
+                </select>
+                <button onclick="submitApp()" style="background:var(--success)">Submit to MD</button>
+            </div>
+
+            <div id="staffTab" class="card hidden"><h3>Recruiters</h3><input type="email" id="stEmail" placeholder="Email"><input type="password" id="stPass" placeholder="Password"><button onclick="createStaff()">Create Staff</button></div>
+            <div id="brandTab" class="card hidden"><h3>Branding</h3><label>Logo</label><input type="file" id="logoFile" accept="image/*"><label>Signature</label><input type="file" id="signFile" accept="image/*"><button onclick="uploadBranding()">Save Assets</button></div>
+            <div id="licTab" class="card hidden"><h3>License</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button onclick="buy('30 Days')">1 Month</button><button onclick="buy('365 Days')">1 Year</button></div><br><input type="text" id="licenseKey" placeholder="PRO-XXXX Key"><button onclick="activateLicense()">Activate</button></div>
+            <div id="devTab" class="card hidden"><h3>Dev Key Gen</h3><input type="number" id="keyDays" value="30"><button onclick="genKey()">Generate Key</button><div id="keyDisplay" style="text-align:center;font-weight:bold;color:blue;margin-top:10px;"></div></div>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://script.google.com/macros/s/AKfycbyY6YpGMpSRJtYSGXN9RFgJv-JQ4G2BY3eKLq6WZPvwTVN3qfLEaYhLNBwoRoWolJHJjA/exec"; 
+        let user = {};
+
+        function toggleAuth(s) { document.getElementById('loginUI').classList.toggle('hidden', s); document.getElementById('signupUI').classList.toggle('hidden', !s); }
+
+        async function auth(action) {
+            const email = document.getElementById('logEmail').value;
+            const password = document.getElementById('logPass').value;
+            const res = await fetch(API, {method:'POST', body:JSON.stringify({action, email, password})});
+            const data = await res.json();
+            if(data.success) {
+                user = data;
+                if(user.isExpired && user.role !== 'DEV') { alert("Expired!"); show('licTab'); return; }
+                document.getElementById('authBox').classList.add('hidden');
+                document.getElementById('appBox').classList.remove('hidden');
+                document.getElementById('userTag').innerText = user.role + ": " + user.email;
+                if(user.hoursLeft > 0) { document.getElementById('trialBar').classList.remove('hidden'); document.getElementById('trialBar').innerText = `TRIAL: ${user.hoursLeft}h remaining`; }
+                if(user.role === 'DEV') show('devTab');
+                else if(user.role === 'MD') { document.getElementById('mdNav').classList.remove('hidden'); show('pipeTab'); loadPipeline(); }
+                else show('entryTab');
+            } else alert("Error");
+        }
+
+        async function loadPipeline() {
+            const res = await fetch(API); const data = await res.json();
+            const mine = data.filter(r => r[8] === user.email);
+            document.getElementById('pipeBody').innerHTML = mine.map(r => `
+                <div style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+                    <div><b>${r[0]}</b><br><small>${r[9]} (${r[3]}) - ${r[5]}</small></div>
+                    <div>
+                        ${r[5] === 'Pending' ? `
+                            <button class="btn-approve" onclick="approve('${r[0]}','${r[2]}','${r[3]}','${r[9]}','${r[4]}')">Approve</button>
+                            <button class="btn-decline" onclick="decline('${r[2]}')">Decline</button>
+                        ` : `<b>${r[5]}</b>`}
+                    </div>
+                </div>`).join('');
+        }
+
+        async function approve(n,e,q,c,g) { const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'approve_applicant', appName:n, appEmail:e, appQual:q, appCourse:c, appGrade:g, mdEmail:user.email})}); alert(await res.text()); loadPipeline(); }
+        async function decline(e) { await fetch(API, {method:'POST', body:JSON.stringify({action:'decline_applicant', appEmail:e})}); alert("Declined"); loadPipeline(); }
+        async function submitApp() { await fetch(API, {method:'POST', body:JSON.stringify({action:'submit_applicant', name:document.getElementById('apName').value, phone:document.getElementById('apPhone').value, email:document.getElementById('apEmail').value, course:document.getElementById('apCourse').value, qual:document.getElementById('apQual').value, grade:document.getElementById('apGrade').value, submittedBy:user.email, mdEmail:user.mdEmail})}); alert("Submitted!"); }
+        
+        // HELPER FUNCTIONS (mdSignup, createStaff, uploadBranding, activateLicense, genKey, show, switchTab)
+        async function mdSignup() { await fetch(API, {method:'POST', body:JSON.stringify({action:'md_signup', email:document.getElementById('regEmail').value, password:document.getElementById('regPass').value})}); alert("MD Office Created!"); toggleAuth(false); }
+        async function createStaff() { await fetch(API, {method:'POST', body:JSON.stringify({action:'create_recruiter', recEmail:document.getElementById('stEmail').value, recPass:document.getElementById('stPass').value, mdEmail:user.email})}); alert("Staff Added!"); }
+        async function uploadBranding() { const toB64 = f => new Promise(r => { const rd = new FileReader(); rd.readAsDataURL(f); rd.onload = () => r(rd.result); }); const logo = document.getElementById('logoFile').files[0] ? await toB64(document.getElementById('logoFile').files[0]) : null; const sign = document.getElementById('signFile').files[0] ? await toB64(document.getElementById('signFile').files[0]) : null; await fetch(API, {method:'POST', body:JSON.stringify({action:'update_branding', email:user.email, logo, sign})}); alert("Branding Saved!"); }
+        async function activateLicense() { const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'redeem_key', email:user.email, key:document.getElementById('licenseKey').value})}); alert(await res.text()); location.reload(); }
+        async function genKey() { const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'generate_key', days:document.getElementById('keyDays').value})}); document.getElementById('keyDisplay').innerText = await res.text(); }
+        function show(id) { ['pipeTab','staffTab','brandTab','licTab','entryTab','devTab'].forEach(t => document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+        function switchTab(id, el) { show(id); document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+        function buy(p) { window.open(`https://wa.me/2347030151024?text=Buy ${p} Key`); }
+    </script>
+</body>
+</html>
